@@ -151,7 +151,7 @@ npm install
 npm run dev
 ```
 
-Default admin login: `admin` / `admin123`
+Default admin login: `admin` — the password is set via the `ADMIN_DEFAULT_PASSWORD` env var when the database is initialized, or a random one-time password is generated and printed to the console.
 
 ## Environment Variables
 
