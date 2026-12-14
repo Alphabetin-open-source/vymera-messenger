@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Source - Vymera | Free, Auditable, Community-Driven Messenger</title>
+    <meta name="description" content="Vymera is free and open source. Inspect, audit, self-host or contribute to the code on GitHub. Licensed MIT OR Apache-2.0.">
+    <meta name="author" content="Alphabetin Consulting & It Services Private Limited">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://vymera.app/open-source.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vymera.app/open-source.html">
+    <meta property="og:title" content="Open Source - Vymera">
+    <meta property="og:description" content="Vymera is free and open source on GitHub — MIT OR Apache-2.0.">
+    <meta name="theme-color" content="#008069">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <div class="logo-3d small">
+                    <div class="logo-face front">V</div>
+                    <div class="logo-face back">V</div>
+                    <div class="logo-face right">V</div>
+                    <div class="logo-face left">V</div>
+                    <div class="logo-face top">V</div>
+                    <div class="logo-face bottom">V</div>
+                </div>
+                <span class="brand-name">Vymera</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#features">Features</a></li>
+                <li><a href="index.html#security">Security</a></li>
+                <li><a href="index.html#download">Download</a></li>
+                <li><a href="open-source.html">Open Source</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="https://github.com/Alphabetin-open-source/vymera-messenger" target="_blank" rel="noopener" class="btn btn-primary">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="legal-section">
+        <div class="container">
+            <div class="legal-content">
+                <h1>Vymera is Open Source</h1>
+                <p class="last-updated">Last Updated: December 2026</p>
+
+                <div class="legal-text">
+                    <p>
+                        Vymera is developed transparently. The entire codebase — Android/iOS app,
+                        web and desktop clients, admin panel and backend — is publicly available on GitHub.
+                        Anyone can inspect the code, verify our privacy claims, find and fix bugs,
+                        or run their own instance.
+                    </p>
+
+                    <h2>Repository</h2>
+                    <p>
+                        <a href="https://github.com/Alphabetin-open-source/vymera-messenger" target="_blank" rel="noopener">
+                            github.com/Alphabetin-open-source/vymera-messenger
+                        </a>
+                    </p>
+                    <ul>
+                        <li><strong>License:</strong> Dual-licensed under <strong>MIT OR Apache-2.0</strong> — you may use the code under whichever license suits you. See <code>LICENSE-MIT</code> and <code>LICENSE-APACHE</code> in the repository.</li>
+                        <li><strong>Monorepo layout:</strong> <code>backend/services/</code> splits the API into focused services (core, chat, groups, calls, media, notify) so contributors can work on one area independently. Clients live under <code>apps/</code>.</li>
+                        <li><strong>No secrets in the repo:</strong> configuration is via environment variables (<code>backend/.env.example</code>). Never commit keys, tokens or databases.</li>
+                    </ul>
+
+                    <h2>How you can help</h2>
+                    <ul>
+                        <li><strong>Report bugs</strong> — open a GitHub issue with steps to reproduce.</li>
+                        <li><strong>Contribute code</strong> — see <code>CONTRIBUTING.md</code> in the repository for setup and workflow.</li>
+                        <li><strong>Audit the code</strong> — encryption, call handling and data flows are all public. Security reports are welcome privately first.</li>
+                        <li><strong>Self-host</strong> — the backend runs on a single Node.js server with SQLite or MySQL; see <code>deploy/README.md</code> for PM2 and nginx templates.</li>
+                        <li><strong>Translate &amp; moderate</strong> — community translations and moderation help are always needed.</li>
+                    </ul>
+
+                    <h2>Developer &amp; Community terms</h2>
+                    <p>
+                        Contributing code or participating in the community means you agree to our
+                        <a href="developer-terms.html">Developer Terms</a> and
+                        <a href="community-guidelines.html">Community Guidelines</a>.
+                    </p>
+
+                    <h2>Trademarks</h2>
+                    <p>
+                        "Vymera" and the Vymera logo are trademarks of Alphabetin Consulting &amp; IT Services Pvt. Ltd.
+                        The open-source license covers the code, not the brand. Please don't use the Vymera name
+                        for your own products or forks without permission.
+                    </p>
+
+                    <h2>Support the project</h2>
+                    <p>
+                        Vymera is free for everyone and we do not sell ads or user data.
+                        If you find it useful, consider <a href="index.html#donate">donating</a> —
+                        contributions fund the servers and the development team.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-brand">
+                        <div class="logo-3d small">
+                            <div class="logo-face front">V</div>
+                            <div class="logo-face back">V</div>
+                            <div class="logo-face right">V</div>
+                            <div class="logo-face left">V</div>
+                            <div class="logo-face top">V</div>
+                            <div class="logo-face bottom">V</div>
+                        </div>
+                        <span class="brand-name">Vymera</span>
+                    </div>
+                    <p class="footer-description">Secure. Fast. Modern messaging for everyone.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="https://github.com/Alphabetin-open-source/vymera-messenger" target="_blank" rel="noopener">GitHub</a></li>
+                        <li><a href="developer-terms.html">Developer Terms</a></li>
+                        <li><a href="community-guidelines.html">Community Guidelines</a></li>
+                        <li><a href="index.html#donate">Donate</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="https://api.vymera.app/privacy">Privacy Policy</a></li>
+                        <li><a href="https://api.vymera.app/terms">Terms of Service</a></li>
+                        <li><a href="cookie-policy.html">Cookie Policy</a></li>
+                        <li><a href="gdpr.html">GDPR Compliance</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025-2026 Vymera by Alphabetin Consulting & It Services Private Limited. Open source under MIT OR Apache-2.0.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

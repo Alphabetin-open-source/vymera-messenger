@@ -1,0 +1,52 @@
+{
+  "name": "Vymera - Secure. Fast. Modern Messaging",
+  "short_name": "Vymera",
+  "description": "Secure messaging platform with end-to-end encryption, voice & video calls, and WhatsApp/Signal-like features.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007AFF",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["communication", "social", "productivity"],
+  "screenshots": [
+    {
+      "src": "/images/screenshot1.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "label": "Vymera Chat Screen"
+    },
+    {
+      "src": "/images/screenshot2.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "label": "Vymera Features"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.vymera.app",
+      "id": "com.vymera.app"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/app/vymera/id1234567890",
+      "id": "1234567890"
+    }
+  ],
+  "prefer_related_applications": false
+}

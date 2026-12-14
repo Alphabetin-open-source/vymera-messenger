@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open in Vymera</title>
+<meta name="theme-color" content="#008069">
+<style>
+  body {
+    margin: 0; min-height: 100vh; font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(160deg, #008069 0%, #075e54 45%, #0b141a 45%);
+    color: #111b21; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    width: min(420px, 100%); background: #fff; border-radius: 18px;
+    padding: 28px 22px; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.28);
+  }
+  .brand { color: #00a884; font-weight: 800; letter-spacing: .18em; font-size: 13px; }
+  h1 { margin: 10px 0 8px; font-size: 26px; }
+  p { color: #54656f; line-height: 1.5; }
+  .btn {
+    display: block; width: 100%; text-decoration: none; background: #00a884; color: #fff;
+    font-weight: 700; border-radius: 28px; padding: 14px 18px; margin-top: 12px; border: 0; font-size: 16px;
+  }
+  .btn.secondary { background: #fff; color: #008069; border: 1.5px solid #00a884; }
+  .meta { margin-top: 16px; font-size: 12px; color: #8696a0; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">VYMERA</div>
+    <h1 id="title">Open invite</h1>
+    <p id="desc">Opening this invite in the Vymera app…</p>
+    <a class="btn" id="openApp" href="#">Open in Vymera app</a>
+    <a class="btn secondary" id="webFallback" href="/web/">Open in browser</a>
+    <div class="meta">If the app does not open, install Vymera then tap the button again.</div>
+  </main>
+<script>
+(function () {
+  var path = location.pathname.replace(/\/+$/, '');
+  var parts = path.split('/').filter(Boolean);
+  var kind = parts[0]; // g | c
+  var code = parts[1] ? decodeURIComponent(parts[1]) : '';
+  var isGroup = kind === 'g';
+  var title = document.getElementById('title');
+  var desc = document.getElementById('desc');
+  var openBtn = document.getElementById('openApp');
+  var web = document.getElementById('webFallback');
+
+  if (isGroup) {
+    title.textContent = 'Group invite';
+    desc.textContent = 'Join this group in the Vymera app.';
+    web.href = '/web/#group-invite/' + encodeURIComponent(code);
+  } else {
+    title.textContent = 'Channel invite';
+    desc.textContent = 'Open this channel in the Vymera app.';
+    web.href = '/web/#channel/' + encodeURIComponent(code);
+  }
+
+  var schemePath = isGroup
+    ? ('group-invite/' + encodeURIComponent(code))
+    : ('channel/' + encodeURIComponent(code));
+  var custom = 'vymera://' + schemePath;
+  // Android intent URL — opens com.vymera.app when installed.
+  var intent = 'intent://' + schemePath
+    + '#Intent;scheme=vymera;package=com.vymera.app;S.browser_fallback_url='
+    + encodeURIComponent(location.origin + web.getAttribute('href'))
+    + ';end';
+
+  openBtn.href = /android/i.test(navigator.userAgent) ? intent : custom;
+
+  function tryOpen() {
+    var ua = navigator.userAgent || '';
+    if (/android/i.test(ua)) {
+      location.href = intent;
+    } else {
+      location.href = custom;
+    }
+  }
+
+  // Auto-attempt once; user can retry via button.
+  setTimeout(tryOpen, 200);
+})();
+</script>
+</body>
+</html>

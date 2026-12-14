@@ -1,0 +1,36 @@
+{
+  "name": "vymera-desktop",
+  "version": "1.0.0",
+  "description": "Vymera Desktop — WhatsApp-style desktop client with QR login",
+  "main": "main.js",
+  "author": "Alphabetin Consulting & IT Services Pvt Ltd",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "node start.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.vymera.desktop",
+    "productName": "Vymera",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' http: https: ws: wss: data: blob:; img-src 'self' http: https: data: blob:; media-src http: https: data: blob:; script-src 'self' http: https: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http: https: ws: wss:; font-src 'self' data:;" />
+  <title>Vymera Web — Chat on your computer</title>
+  <meta name="description" content="Use Vymera on your computer. Scan the QR code with the Vymera mobile app to link this browser and chat securely." />
+  <meta name="theme-color" content="#008069" />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://api.vymera.app/web/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vymera" />
+  <meta property="og:url" content="https://api.vymera.app/web/" />
+  <meta property="og:title" content="Vymera Web — Chat on your computer" />
+  <meta property="og:description" content="Link your phone and chat on the web. Private messaging with voice and video calls." />
+  <meta property="og:image" content="https://api.vymera.app/og-share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vymera Web — Chat on your computer" />
+  <meta name="twitter:description" content="Link your phone and chat on the web. Private messaging with voice and video calls." />
+  <meta name="twitter:image" content="https://api.vymera.app/og-share.png" />
+
+  <link rel="icon" href="https://api.vymera.app/favicon.ico" />
+  <link rel="apple-touch-icon" href="https://api.vymera.app/og-share.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- QR Pairing View -->
+  <div id="pairView" class="pair-view">
+    <div class="pair-card">
+      <div class="brand">VYMERA</div>
+      <h1>Use Vymera on your computer</h1>
+      <ol class="steps">
+        <li>Open Vymera on your phone</li>
+        <li>Go to <b>Profile → Linked Devices → Link a device</b></li>
+        <li>Point your phone at this screen to scan the QR code</li>
+      </ol>
+      <div class="qr-box">
+        <img id="qrImg" alt="QR code to link Vymera Web" width="264" height="264" />
+        <div id="qrStatus" class="qr-status">Connecting…</div>
+      </div>
+      <button id="refreshQrBtn" class="ghost-btn hidden" type="button">Refresh QR Code</button>
+      <div class="server-row">
+        <label for="serverInput">Server</label>
+        <input id="serverInput" type="url" inputmode="url" autocomplete="url" placeholder="https://api.vymera.app" />
+      </div>
+      <div id="pairError" class="error-text" role="alert"></div>
+      <p class="pair-legal">
+        <a href="https://api.vymera.app/privacy">Privacy</a> ·
+        <a href="https://api.vymera.app/terms">Terms</a> ·
+        <a href="https://vymera.app/">Get the app</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Chat View -->
+  <div id="chatView" class="chat-view hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div id="meAvatar" class="avatar">?</div>
+        <div class="me-info"><div id="meName" class="me-name"></div></div>
+        <button id="newChatBtn" class="icon-btn" title="New chat" type="button">✎</button>
+        <button id="newGroupBtn" class="icon-btn" title="New group" type="button">👥</button>
+        <button id="logoutBtn" class="icon-btn" title="Log out" type="button">⏻</button>
+      </div>
+      <div id="e2eeBanner" class="e2ee-banner hidden">
+        Encrypted chats need a key sync.
+        On your phone open <b>Linked Devices → Unlock messages on computer</b>.
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="chats" type="button">Chats</button>
+        <button class="tab" data-tab="calls" type="button">Calls</button>
+        <button class="tab" data-tab="groups" type="button">Groups</button>
+        <button class="tab" data-tab="channels" type="button">Channels</button>
+      </div>
+      <div class="search-box">
+        <input id="chatSearch" type="search" placeholder="Search" enterkeyhint="search" />
+      </div>
+      <div id="chatList" class="chat-list"></div>
+      <div id="callList" class="chat-list hidden"></div>
+      <div id="groupList" class="chat-list hidden"></div>
+      <div id="channelList" class="chat-list hidden"></div>
+    </aside>
+
+    <main class="main-pane">
+      <div id="emptyState" class="empty-state">
+        <h2>Vymera Web</h2>
+        <p>Select a chat to start messaging</p>
+      </div>
+
+      <div id="chatPane" class="chat-pane hidden">
+        <div class="chat-header">
+          <button id="backToListBtn" class="icon-btn back-btn" title="Back" type="button" aria-label="Back to chats">←</button>
+          <div id="chatAvatar" class="avatar">?</div>
+          <div class="chat-header-info">
+            <div id="chatName" class="chat-name"></div>
+            <div id="chatStatus" class="chat-status"></div>
+          </div>
+          <div class="chat-header-actions">
+            <button id="voiceCallBtn" class="call-hdr-btn" title="Voice call" type="button" aria-label="Voice call">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.4 21 3 13.6 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.02l-2.2 2.19z"/></svg>
+            </button>
+            <button id="videoCallBtn" class="call-hdr-btn" title="Video call" type="button" aria-label="Video call">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M17 10.5V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-3.5l4 4v-11l-4 4z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="messages" class="messages"></div>
+        <div class="composer">
+          <button id="attachBtn" class="icon-btn" title="Attach" type="button">📎</button>
+          <input id="fileInput" type="file" class="hidden" />
+          <input id="msgInput" type="text" placeholder="Type a message" autocomplete="off" enterkeyhint="send" />
+          <button id="sendBtn" class="send-btn" title="Send" type="button">➤</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Chat modal -->
+  <div id="newChatModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>New Chat</h3>
+        <button class="icon-btn modal-close" data-close="newChatModal" type="button">✕</button>
+      </div>
+      <input id="userSearchInput" type="search" placeholder="Search by name, username or number" />
+      <div id="userResults" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- New Group modal -->
+  <div id="newGroupModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>New Group</h3>
+        <button class="icon-btn modal-close" data-close="newGroupModal" type="button">✕</button>
+      </div>
+      <input id="groupNameInput" type="text" placeholder="Group name" />
+      <input id="groupMemberSearch" type="search" placeholder="Add members — search users" />
+      <div id="selectedMembers" class="chips"></div>
+      <div id="groupUserResults" class="modal-list"></div>
+      <button id="createGroupBtn" class="primary-btn" type="button">Create Group</button>
+    </div>
+  </div>
+
+  <!-- Call overlay (WhatsApp-style) -->
+  <div id="callOverlay" class="call-overlay hidden">
+    <video id="remoteVideo" class="remote-video hidden" autoplay playsinline></video>
+    <video id="localVideo" class="local-video hidden" autoplay playsinline muted></video>
+    <div class="call-info">
+      <div id="callTypeBadge" class="call-type-badge">Voice call</div>
+      <div id="callAvatar" class="avatar big">?</div>
+      <div id="callName" class="call-name"></div>
+      <div id="callStatus" class="call-status-text">Calling…</div>
+      <div id="callTimer" class="call-timer"></div>
+    </div>
+    <div id="incomingActions" class="call-actions hidden">
+      <div class="call-action-wrap">
+        <button id="rejectCallBtn" class="call-btn reject" title="Decline" type="button" aria-label="Decline">
+          <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .4-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.995.995 0 010-1.41C3.34 8.57 7.46 7 12 7s8.66 1.57 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+        </button>
+        <span class="call-action-label">Decline</span>
+      </div>
+      <div class="call-action-wrap">
+        <button id="acceptCallBtn" class="call-btn accept" title="Accept" type="button" aria-label="Accept">
+          <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#fff" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.4 21 3 13.6 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.02l-2.2 2.19z"/></svg>
+        </button>
+        <span class="call-action-label">Accept</span>
+      </div>
+    </div>
+    <div id="inCallActions" class="call-actions hidden">
+      <div class="call-action-wrap">
+        <button id="muteBtn" class="call-btn" title="Mute" type="button" aria-label="Mute">🎤</button>
+        <span class="call-action-label">Mute</span>
+      </div>
+      <div class="call-action-wrap">
+        <button id="camBtn" class="call-btn hidden" title="Camera" type="button" aria-label="Camera">📷</button>
+        <span class="call-action-label cam-label hidden">Camera</span>
+      </div>
+      <div class="call-action-wrap">
+        <button id="endCallBtn" class="call-btn reject" title="End" type="button" aria-label="End call">
+          <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .4-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.995.995 0 010-1.41C3.34 8.57 7.46 7 12 7s8.66 1.57 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+        </button>
+        <span class="call-action-label">End</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="web-legal-footer">
+    <a href="https://api.vymera.app/privacy" target="_blank" rel="noopener">Privacy</a>
+    <span>·</span>
+    <a href="https://api.vymera.app/terms" target="_blank" rel="noopener">Terms</a>
+    <span>·</span>
+    <a href="https://api.vymera.app/refund" target="_blank" rel="noopener">Refunds</a>
+    <span>·</span>
+    <a href="https://api.vymera.app/delete-account" target="_blank" rel="noopener">Delete account</a>
+  </footer>
+
+  <script src="vendor/nacl-fast.min.js"></script>
+  <script src="vendor/nacl-util.min.js"></script>
+  <script src="e2ee.js"></script>
+  <script src="web-shim.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('backToListBtn')?.addEventListener('click', () => {
+      if (typeof closeChatPane === 'function') closeChatPane();
+    });
+  </script>
+</body>
+</html>

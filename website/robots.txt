@@ -1,0 +1,16 @@
+# Vymera Robots.txt
+# Allow all crawlers to access the site
+
+User-agent: *
+Allow: /
+
+# Disallow specific paths if needed
+Disallow: /admin/
+Disallow: /api/
+Disallow: /private/
+
+# Sitemap
+Sitemap: https://vymera.app/sitemap.xml
+
+# Crawl-delay (optional, to prevent overloading)
+Crawl-delay: 1
