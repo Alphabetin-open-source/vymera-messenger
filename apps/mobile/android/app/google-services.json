@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "39443505417",
+    "project_id": "vymera-f7032",
+    "storage_bucket": "vymera-f7032.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39443505417:android:676f737a307d2effdbb3d8",
+        "android_client_info": {
+          "package_name": "com.vymera.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBG8JJT2Nr3lJkoVjd2F03OM6_AFm2sHo4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
