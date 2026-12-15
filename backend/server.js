@@ -153,7 +153,11 @@ app.use('/api/channels', channelRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/broadcast', broadcastRoutes);
 app.use('/api/blocking', blockingRoutes);
-app.use('/api/backup', backupRoutes);
+// Full-chat backups would bypass end-to-end encryption — disabled unless
+// explicitly enabled on a trusted admin host via ADMIN_BACKUP_ENABLED=true.
+if (process.env.ADMIN_BACKUP_ENABLED === 'true') {
+  app.use('/api/backup', backupRoutes);
+}
 app.use('/api/pairing', pairingRoutes);
 app.use('/api/status', statusRoutes);
 app.use('/api/donate', donateRoutes);

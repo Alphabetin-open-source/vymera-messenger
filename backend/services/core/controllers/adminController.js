@@ -2,6 +2,16 @@ const pool = require('../../../shared/db/connection');
 const { formatUser } = require('../../../shared/lib/helpers');
 const blockingController = require('./blockingController');
 
+// Vymera is end-to-end encrypted: staff must never see users' phone numbers.
+// Admin APIs return a masked number (country code + last 2 digits only).
+const formatAdminUser = (user) => {
+  const u = formatUser(user);
+  if (!u) return null;
+  const digits = String(u.mobileNumber || '').replace(/\D/g, '');
+  u.mobileNumber = digits ? `••••••${digits.slice(-2)}` : '';
+  return u;
+};
+
 exports.getDashboard = async (req, res) => {
   const count = async (query, params = []) => {
     const [result] = await pool.execute(query, params);
@@ -104,7 +114,7 @@ exports.getUsers = async (req, res) => {
 
     res.json({
       success: true,
-      users: users.map(formatUser),
+      users: users.map(formatAdminUser),
       hasMore: page * limit < total,
     });
   } catch (error) {
@@ -123,7 +133,7 @@ exports.getUser = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    res.json({ success: true, user: formatUser(user) });
+    res.json({ success: true, user: formatAdminUser(user) });
   } catch (error) {
     console.error('Get user error:', error);
     res.status(500).json({ success: false, message: 'Failed to get user' });

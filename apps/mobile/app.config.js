@@ -3,7 +3,7 @@ module.exports = {
     name: 'VYMERA',
     slug: 'vymera',
     owner: 'alphabetin-consulting-and-it-services-private-limited',
-    version: '1.2.107',
+    version: '1.2.108',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
@@ -33,7 +33,7 @@ module.exports = {
     },
     android: {
       package: 'com.vymera.app',
-      versionCode: 118,
+      versionCode: 120,
       permissions: [
         'CAMERA',
         'RECORD_AUDIO',

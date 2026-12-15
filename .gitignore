@@ -56,3 +56,6 @@ coverage/
 # Local-only archive (secrets, deploy scripts, old binaries)
 _archive/
 .kotlin/
+
+# Admin panel stays private (not open-sourced yet)
+apps/admin/

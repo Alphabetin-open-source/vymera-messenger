@@ -66,63 +66,6 @@ document.querySelectorAll('.platform-card').forEach(card => {
     observer.observe(card);
 });
 
-// Donation form → PayU checkout
-const donateForm = document.getElementById('donate-form');
-if (donateForm) {
-    donateForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = donateForm.querySelector('button[type="submit"]');
-        const amount = parseFloat(document.getElementById('donate-amount').value);
-        const name = document.getElementById('donate-name').value.trim();
-        const email = document.getElementById('donate-email').value.trim();
-
-        if (!amount || amount < 10) {
-            alert('Minimum donation amount is ₹10');
-            return;
-        }
-
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redirecting to PayU...';
-
-        try {
-            const apiBase = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-                ? 'http://localhost:5000'
-                : location.origin.replace('vymera.app', 'api.vymera.app');
-            const res = await fetch(`${apiBase}/api/donate/create`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount, name, email }),
-            });
-            const data = await res.json();
-
-            if (!data.success) {
-                alert(data.message || 'Donations are not available right now. Please try again later.');
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-heart"></i> Donate via PayU';
-                return;
-            }
-
-            // Auto-submit a form POST to PayU with the signed params
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = data.action;
-            Object.entries(data.params).forEach(([k, v]) => {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = k;
-                input.value = v;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-        } catch (err) {
-            alert('Could not reach the donation service. Please try again later.');
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-heart"></i> Donate via PayU';
-        }
-    });
-}
-
 // Contact Form Handling
 const contactForm = document.querySelector('.contact-form form');
 if (contactForm) {
