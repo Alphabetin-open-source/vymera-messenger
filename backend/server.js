@@ -33,6 +33,7 @@ const backupRoutes = require('./services/chat/routes/backup');
 const pairingRoutes = require('./services/core/routes/pairing');
 const statusRoutes = require('./services/groups/routes/status');
 const donateRoutes = require('./services/core/routes/donate');
+const pushRoutes = require('./services/notify/routes/push');
 
 const { setupSocketHandlers } = require('./socket/socketHandlers');
 
@@ -161,6 +162,7 @@ if (process.env.ADMIN_BACKUP_ENABLED === 'true') {
 app.use('/api/pairing', pairingRoutes);
 app.use('/api/status', statusRoutes);
 app.use('/api/donate', donateRoutes);
+app.use('/api/push', pushRoutes);
 
 app.get('/', (req, res) => {
   res.json({

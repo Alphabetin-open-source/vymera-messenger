@@ -1470,12 +1470,43 @@ async function pollE2eeHandoff() {
   await syncE2eeKeys({ aggressive: false });
 }
 
+/* ---------- Web Push (browser notifications via VAPID) ---------- */
+
+const urlBase64ToUint8Array = (base64) => {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+  return out;
+};
+
+const subscribeWebPush = async () => {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    if (!TOKEN) return;
+    const reg = await navigator.serviceWorker.register('sw.js');
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    const { publicKey } = await api('/push/vapid-key');
+    if (!publicKey) return;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
+    });
+    const json = typeof sub.toJSON === 'function' ? sub.toJSON() : sub;
+    await api('/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: json }) });
+  } catch (e) {
+    console.warn('Web push subscribe failed:', e.message || e);
+  }
+};
+
 function enterChat() {
   $('#pairView').classList.add('hidden');
   $('#chatView').classList.remove('hidden');
   $('#meName').textContent = ME.fullName || 'Me';
   setAvatar($('#meAvatar'), ME);
   updateE2eeBanner();
+  subscribeWebPush();
   connectSocket().catch(console.error);
   loadChats().catch(console.error);
   loadCallLogs().catch(console.error);

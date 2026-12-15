@@ -219,8 +219,73 @@ const sendFcm = async (tokens, { title, body, data = {}, channelId }) => {
   }
 };
 
+let webpushReady = false;
+const initWebPush = () => {
+  if (webpushReady) return true;
+  const pub = process.env.VAPID_PUBLIC_KEY;
+  const priv = process.env.VAPID_PRIVATE_KEY;
+  if (!pub || !priv) return false;
+  try {
+    const webpush = require('web-push');
+    webpush.setVapidDetails(
+      process.env.VAPID_SUBJECT || 'mailto:admin@vymera.app',
+      pub,
+      priv
+    );
+    webpushReady = true;
+    return true;
+  } catch (e) {
+    console.warn('Web Push init failed:', e.message);
+    return false;
+  }
+};
+
+// Browser push (Vymera Web) via the standard Web Push protocol + VAPID.
+const sendWebPush = async (userId, payload = {}) => {
+  if (!initWebPush()) return { sent: 0 };
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, endpoint, p256dh, auth FROM web_push_subscriptions WHERE userId = ?',
+      [userId]
+    );
+    if (!rows.length) return { sent: 0 };
+    const webpush = require('web-push');
+    const body = {
+      title: payload.title || 'Vymera',
+      body: payload.body || 'New message',
+      icon: payload.icon || 'https://api.vymera.app/og-share.png',
+      badge: payload.badge || 'https://api.vymera.app/favicon.ico',
+      tag: payload.tag || (payload.data?.type === 'incoming-call' ? 'vymera-call' : 'vymera-msg'),
+      renotify: true,
+      data: payload.data || {},
+    };
+    let sent = 0;
+    await Promise.all(rows.map(async (sub) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          JSON.stringify(body),
+          { TTL: 3600 }
+        );
+        sent += 1;
+      } catch (e) {
+        // 404/410 = subscription expired — drop it so we stop trying.
+        if (e.statusCode === 404 || e.statusCode === 410) {
+          await pool.execute('DELETE FROM web_push_subscriptions WHERE id = ?', [sub.id]).catch(() => {});
+        } else {
+          console.warn('Web push failed:', e.statusCode || e.message);
+        }
+      }
+    }));
+    return { sent };
+  } catch (e) {
+    console.warn('sendWebPush failed:', e.message);
+    return { sent: 0 };
+  }
+};
+
 /**
- * Queue an on-device alert pull fallback, then fire Expo + FCM.
+ * Queue an on-device alert pull fallback, then fire Expo + FCM + Web Push.
  */
 const sendPush = async (userId, payload = {}) => {
   if (!userId) return;
@@ -238,9 +303,10 @@ const sendPush = async (userId, payload = {}) => {
     if (!expo.length && !fcm.length) {
       console.warn('sendPush: no push tokens for user', String(userId).slice(0, 8));
     }
-    const [expoRes, fcmRes] = await Promise.all([
+    const [expoRes, fcmRes, webRes] = await Promise.all([
       sendExpo(expo, safe),
       sendFcm(fcm, safe),
+      sendWebPush(userId, safe),
     ]);
     console.log(
       'sendPush',
@@ -253,6 +319,8 @@ const sendPush = async (userId, payload = {}) => {
       fcm.length,
       '/',
       fcmRes?.sent || 0,
+      'web',
+      webRes?.sent || 0,
       safe?.data?.type || 'message'
     );
   } catch (e) {
