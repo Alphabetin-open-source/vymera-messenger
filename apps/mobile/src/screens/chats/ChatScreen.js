@@ -44,6 +44,7 @@ import { isDeviceLocked } from '../../utils/wakeScreen';
 import { ensureContactsPermission, loadDeviceContacts, openContactsSettings } from '../../utils/deviceContacts';
 import { buildContactPayload, parseContactPayload } from '../../utils/contactCard';
 import { toAbsoluteUrl } from '../../utils/media';
+import Avatar from '../../components/Avatar';
 import { dismissMessageNotification } from '../../utils/backgroundService';
 import * as Notifications from 'expo-notifications';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -234,15 +235,7 @@ const MessageRow = React.memo(({ item, isOwn, playingUrl, actions, styles, recei
         style={styles.messageAvatar}
         onPress={() => actions.onAvatarPress(item.sender)}
       >
-        {item.sender?.profilePicture ? (
-          <Image source={{ uri: toAbsoluteUrl(item.sender.profilePicture) }} style={styles.avatarImage} />
-        ) : (
-          <View style={styles.avatarPlaceholder}>
-            <Text style={styles.avatarText}>
-              {item.sender?.fullName?.charAt(0) || 'U'}
-            </Text>
-          </View>
-        )}
+        <Avatar uri={item.sender?.profilePicture} name={item.sender?.fullName} size={32} />
       </TouchableOpacity>
     )}
     <TouchableOpacity

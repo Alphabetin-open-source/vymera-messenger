@@ -17,6 +17,7 @@ import { formatDateIST } from '../../utils/format';
 import { Alert } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { toAbsoluteUrl } from '../../utils/media';
+import Avatar from '../../components/Avatar';
 
 const CallsScreen = ({ navigation }) => {
   const { colors } = useTheme();
@@ -86,17 +87,7 @@ const CallsScreen = ({ navigation }) => {
         style={[styles.callItem, { backgroundColor: colors.bg }]}
         onPress={() => redial(otherUser, item.callType || 'audio')}
       >
-        <View style={styles.avatar}>
-          {otherUser?.profilePicture ? (
-            <Image source={{ uri: toAbsoluteUrl(otherUser.profilePicture) }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarText}>
-                {otherUser?.fullName?.charAt(0) || 'U'}
-              </Text>
-            </View>
-          )}
-        </View>
+        <Avatar uri={otherUser?.profilePicture} name={otherUser?.fullName} size={46} style={styles.avatar} />
         
         <View style={styles.callInfo}>
           <Text style={[styles.username, { color: colors.text }]}>{title}</Text>

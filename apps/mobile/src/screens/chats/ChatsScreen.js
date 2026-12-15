@@ -23,6 +23,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { toAbsoluteUrl } from '../../utils/media';
 import { pinChat, muteChat, archiveChat, favoriteChat } from '../../services/chatService';
 import { previewTextOf, hasChatPreview } from '../../utils/messagePreview';
+import Avatar from '../../components/Avatar';
 
 const ChatsScreen = ({ navigation }) => {
   const { colors } = useTheme();
@@ -180,17 +181,7 @@ const ChatsScreen = ({ navigation }) => {
         onLongPress={() => setActionChat(item)}
         delayLongPress={280}
       >
-        <View style={styles.avatar}>
-          {otherUser?.profilePicture ? (
-            <Image source={{ uri: toAbsoluteUrl(otherUser.profilePicture) }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarText}>
-                {otherUser?.fullName?.charAt(0) || 'U'}
-              </Text>
-            </View>
-          )}
-        </View>
+        <Avatar uri={otherUser?.profilePicture} name={otherUser?.fullName} size={46} style={styles.avatar} />
 
         <View style={styles.chatInfo}>
           <View style={styles.chatHeader}>

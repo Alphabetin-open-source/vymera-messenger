@@ -32,6 +32,7 @@ import { clearCallSession } from '../../utils/callSession';
 import { getNotifPrefs } from '../../utils/sound';
 import { returnHome } from '../../utils/returnHome';
 import webrtcService from '../../services/webrtcService';
+import Avatar from '../../components/Avatar';
 
 // react-native-incall-manager is lazy-loaded so a missing native module
 // can never crash the app.
@@ -330,17 +331,7 @@ const IncomingCallScreen = ({ route, navigation }) => {
       
       {/* Animated Avatar */}
       <Animated.View style={[styles.avatarContainer, { transform: [{ scale: pulseAnim }] }]}>
-        <View style={styles.avatar}>
-          {callerAvatar ? (
-            <Image source={{ uri: callerAvatar }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarText}>
-                {callerName ? callerName.charAt(0).toUpperCase() : 'U'}
-              </Text>
-            </View>
-          )}
-        </View>
+        <Avatar uri={callerAvatar} name={callerName} size={120} style={styles.avatar} />
       </Animated.View>
 
       {/* Call Info */}

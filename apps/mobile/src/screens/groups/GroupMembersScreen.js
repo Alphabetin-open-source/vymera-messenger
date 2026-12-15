@@ -12,6 +12,7 @@ import {
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { getMembers, makeAdmin, removeAdmin, removeMember } from '../../services/groupService';
+import Avatar from '../../components/Avatar';
 
 // Group members list. Unlike WhatsApp, phone numbers are never shown —
 // only display names and usernames (server strips the rest).
@@ -120,13 +121,7 @@ const GroupMembersScreen = ({ route, navigation }) => {
     const memberIsOwner = id === (group?.owner || group?.ownerId);
     return (
       <TouchableOpacity style={styles.row} onPress={() => onMemberPress(item)}>
-        {item.profilePicture ? (
-          <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
-        ) : (
-          <View style={styles.avatarPh}>
-            <Text style={styles.avatarChar}>{item.fullName?.charAt(0) || 'U'}</Text>
-          </View>
-        )}
+        <Avatar uri={item.profilePicture} name={item.fullName} size={44} style={styles.avatar} />
         <View style={styles.info}>
           <Text style={styles.name}>
             {item.fullName || 'User'}

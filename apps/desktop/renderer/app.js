@@ -61,6 +61,7 @@ let pairGeneration = 0;
 let typingTimeout = null;
 let typingSent = false;
 let e2eePollTimer = null;
+let syncTimer = null;
 const renderedIds = new Set();
 
 // Call state
@@ -194,11 +195,27 @@ const initials = (name = '?') => (name.trim()[0] || '?').toUpperCase();
 const myId = () => ME?.id || ME?._id;
 const uid = (u) => u?.id || u?._id;
 
+const AVATAR_GRADIENTS = [
+  'linear-gradient(135deg,#00a884,#025144)',
+  'linear-gradient(135deg,#53bdeb,#0b4f8a)',
+  'linear-gradient(135deg,#a855f7,#5b21b6)',
+  'linear-gradient(135deg,#f59e0b,#b45309)',
+  'linear-gradient(135deg,#ef4444,#991b1b)',
+  'linear-gradient(135deg,#10b981,#047857)',
+  'linear-gradient(135deg,#ec4899,#9d174d)',
+  'linear-gradient(135deg,#6366f1,#3730a3)',
+];
+const avatarStyle = (name = '') => {
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `background:${AVATAR_GRADIENTS[h % AVATAR_GRADIENTS.length]}`;
+};
+
 const setAvatar = (el, user, fallbackName) => {
-  const pic = user && mediaUrl(user.profilePicture || user.avatar || user.groupPicture);
-  el.innerHTML = pic
-    ? `<img src="${esc(pic)}" alt="" />`
-    : esc(initials(user?.fullName || fallbackName || user?.name || '?'));
+  const pic = user && mediaUrl(user.profilePicture || user.avatar || user.groupPicture || user.channelPicture);
+  const label = user?.fullName || fallbackName || user?.name || '?';
+  el.innerHTML = `${esc(initials(label))}${pic ? `<img src="${esc(pic)}" alt="" onerror="this.remove()" />` : ''}`;
+  el.style.cssText = avatarStyle(label);
 };
 
 const scrollBottom = () => {
@@ -357,6 +374,11 @@ async function connectSocket() {
     if (socketReady) {
       joinActiveRoom();
       startHeartbeat();
+      // Catch up anything missed while the socket was down.
+      loadChats().catch(() => {});
+      loadGroups().catch(() => {});
+      loadChannels().catch(() => {});
+      refreshActiveMessages();
     } else if (data?.message && /logged out/i.test(data.message)) {
       logout({ skipServer: true });
     }
@@ -379,10 +401,13 @@ async function connectSocket() {
     if (active?.type === 'chat' && active.data.id === chatId) {
       appendMessage(message);
       socket.emit('mark-read', { chatId });
-    } else if (c) {
-      let map = parseJsonField(c.unreadCount);
-      map[myId()] = (map[myId()] || 0) + 1;
-      c.unreadCount = map;
+    } else {
+      if (c) {
+        let map = parseJsonField(c.unreadCount);
+        map[myId()] = (map[myId()] || 0) + 1;
+        c.unreadCount = map;
+      }
+      notifyIncoming(c ? (otherUser(c)?.fullName || 'New message') : 'New message', message);
       renderChatList();
     }
   });
@@ -393,6 +418,7 @@ async function connectSocket() {
     if (active?.type === 'group' && (active.data.id || active.data._id) === groupId) {
       appendMessage(message);
     } else {
+      notifyIncoming(g?.name || 'Group', message);
       renderGroupList();
     }
   });
@@ -434,6 +460,55 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// Re-fetch the open conversation and append anything we missed (deduped by renderedIds).
+async function refreshActiveMessages() {
+  if (!active || !TOKEN) return;
+  try {
+    if (active.type === 'chat') {
+      const res = await api(`/chats/${active.data.id}/messages?limit=100`);
+      (res.messages || []).forEach(appendMessage);
+    } else if (active.type === 'group') {
+      const res = await api(`/groups/${active.data.id || active.data._id}/messages?limit=100`);
+      (res.messages || []).forEach(appendMessage);
+    } else if (active.type === 'channel') {
+      const res = await api(`/channels/${active.data.id || active.data._id}/posts?limit=50`);
+      (res.posts || []).forEach((p) =>
+        appendMessage({
+          id: p.id,
+          senderId: '__channel__',
+          content: p.content || p.title || '',
+          messageType: p.mediaUrl ? 'image' : 'text',
+          mediaUrl: p.mediaUrl,
+          createdAt: p.publishedAt || p.createdAt,
+        })
+      );
+    }
+  } catch (e) {}
+}
+
+// In-app toast + OS notification for messages arriving while the tab is hidden/unfocused.
+function notifyIncoming(title, message) {
+  try {
+    const opened = E2EE()?.openMessage?.(message, myId()) || message;
+    const preview = (opened.content || '').slice(0, 80) || 'New message';
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification(title, { body: preview, tag: 'vymera-msg' });
+      n.onclick = () => window.focus();
+    } else {
+      const el = document.createElement('div');
+      el.className = 'msg-toast';
+      el.innerHTML = `<b>${esc(title)}</b><span>${esc(preview)}</span>`;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+      el.onclick = () => { el.remove(); window.focus(); };
+    }
+  } catch (e) {}
+}
+
 function setUserOnline(userId, on) {
   const c = chats.find((x) => otherId(x) === userId);
   if (!c) return;
@@ -471,7 +546,7 @@ async function loadChats() {
 function chatItemHtml({ id, name, pic, sub, time, unread, activeFlag }) {
   return `
     <div class="chat-item ${activeFlag ? 'active' : ''}" data-id="${id}">
-      <div class="avatar">${pic ? `<img src="${esc(pic)}" />` : esc(initials(name))}</div>
+      <div class="avatar" style="${avatarStyle(name)}">${esc(initials(name))}${pic ? `<img src="${esc(pic)}" alt="" onerror="this.remove()" />` : ''}</div>
       <div class="chat-item-info">
         <div class="chat-item-top">
           <span class="chat-item-name">${esc(name || 'Unknown')}</span>
@@ -655,14 +730,14 @@ async function openConversation(type, id) {
     map[myId()] = 0;
     data.unreadCount = map;
     const res = await api(`/chats/${data.id}/messages?limit=100`);
-    (res.messages || []).slice().reverse().forEach(appendMessage);
+    (res.messages || []).forEach(appendMessage);
   } else if (type === 'group') {
     joinActiveRoom();
     const res = await api(`/groups/${data.id || data._id}/messages?limit=100`);
-    (res.messages || []).slice().reverse().forEach(appendMessage);
+    (res.messages || []).forEach(appendMessage);
   } else if (type === 'channel') {
     const res = await api(`/channels/${data.id || data._id}/posts?limit=50`);
-    (res.posts || []).reverse().forEach((p) =>
+    (res.posts || []).forEach((p) =>
       appendMessage({
         id: p.id,
         senderId: '__channel__',
@@ -922,15 +997,52 @@ const openModal = (id) => $(`#${id}`).classList.remove('hidden');
 const closeModal = (id) => $(`#${id}`).classList.add('hidden');
 
 async function searchUsers(q) {
-  if (!q.trim()) return [];
+  if (!q.trim()) return null; // null = show recents instead of searching
   const data = await api(`/users/search?query=${encodeURIComponent(q)}`);
   return data.users || [];
+}
+
+// New-chat modal empty state: recent conversations first, then directory browse.
+async function renderNewChatIdle(el) {
+  const recent = [...chats]
+    .sort((a, b) => new Date(b.lastMessage?.createdAt || b.updatedAt || 0) -
+                   new Date(a.lastMessage?.createdAt || a.updatedAt || 0))
+    .slice(0, 8)
+    .map((c) => {
+      const u = otherUser(c) || {};
+      return { _id: uid(u), id: uid(u), fullName: u.fullName, username: u.username, mobileNumber: u.mobileNumber, profilePicture: u.profilePicture, _chatId: c.id };
+    });
+  const rows = recent.length
+    ? recent
+    : (await api('/users?limit=20').then((d) => d.users || []).catch(() => []));
+  el.innerHTML = `
+    <div class="modal-section-label">${recent.length ? 'Recent chats' : 'People on Vymera'}</div>
+    ${rows.map((u) => `
+      <div class="user-row" data-id="${esc(uid(u))}" data-chat="${esc(u._chatId || '')}">
+        <div class="avatar" style="${avatarStyle(u.fullName)}">${esc(initials(u.fullName))}${mediaUrl(u.profilePicture) ? `<img src="${esc(mediaUrl(u.profilePicture))}" alt="" onerror="this.remove()"/>` : ''}</div>
+        <div>
+          <div class="user-row-name">${esc(u.fullName || 'User')}</div>
+          <div class="user-row-sub">${esc(u.username ? '@' + u.username : u.mobileNumber || '')}</div>
+        </div>
+      </div>`).join('') || '<div class="modal-empty">No people yet — invite friends to Vymera</div>'}`;
+  el.querySelectorAll('.user-row').forEach((row) =>
+    row.addEventListener('click', () => {
+      const chatId = row.dataset.chat;
+      if (chatId) {
+        closeModal('newChatModal');
+        openConversation('chat', chatId);
+        return;
+      }
+      const u = rows.find((x) => uid(x) === row.dataset.id);
+      if (u) pickUserForChat(u);
+    })
+  );
 }
 
 function renderUserResults(el, users, onPick) {
   el.innerHTML = users.map((u) => `
     <div class="user-row" data-id="${esc(uid(u))}">
-      <div class="avatar">${mediaUrl(u.profilePicture) ? `<img src="${esc(mediaUrl(u.profilePicture))}"/>` : esc(initials(u.fullName))}</div>
+      <div class="avatar" style="${avatarStyle(u.fullName)}">${esc(initials(u.fullName))}${mediaUrl(u.profilePicture) ? `<img src="${esc(mediaUrl(u.profilePicture))}" alt="" onerror="this.remove()"/>` : ''}</div>
       <div>
         <div class="user-row-name">${esc(u.fullName || 'User')}</div>
         <div class="user-row-sub">${esc(u.username ? '@' + u.username : u.mobileNumber || '')}</div>
@@ -955,8 +1067,11 @@ async function pickUserForChat(user) {
 let groupPicked = [];
 
 async function pickGroupMember(user) {
-  if (!groupPicked.find((u) => uid(u) === uid(user))) groupPicked.push(user);
+  const i = groupPicked.findIndex((u) => uid(u) === uid(user));
+  if (i >= 0) groupPicked.splice(i, 1);
+  else groupPicked.push(user);
   renderChips();
+  markPickedGroupRows();
 }
 
 function renderChips() {
@@ -1006,9 +1121,8 @@ function showCallOverlay() {
     badge.textContent = call.callType === 'video' ? 'Video call' : 'Voice call';
   }
   const av = $('#callAvatar');
-  av.innerHTML = call.peerAvatar
-    ? `<img src="${esc(mediaUrl(call.peerAvatar))}" />`
-    : esc(initials(call.peerName));
+  av.innerHTML = `${esc(initials(call.peerName))}${call.peerAvatar ? `<img src="${esc(mediaUrl(call.peerAvatar))}" alt="" onerror="this.remove()" />` : ''}`;
+  av.style.cssText = avatarStyle(call.peerName);
 }
 
 function setCallStatus(t) { $('#callStatus').textContent = t; }
@@ -1397,6 +1511,13 @@ function renderCallLogs() {
     .join('') || '<div style="padding:20px;color:#8696a0;text-align:center">No calls yet</div>';
 }
 
+const TAB_SEARCH_PLACEHOLDERS = {
+  chats: 'Search chats',
+  calls: 'Search calls',
+  groups: 'Search groups',
+  channels: 'Search channels',
+};
+
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
@@ -1404,6 +1525,9 @@ function switchTab(tab) {
   $('#callList').classList.toggle('hidden', tab !== 'calls');
   $('#groupList').classList.toggle('hidden', tab !== 'groups');
   $('#channelList')?.classList.toggle('hidden', tab !== 'channels');
+  const search = $('#chatSearch');
+  if (search) search.placeholder = TAB_SEARCH_PLACEHOLDERS[tab] || 'Search';
+  $('#newChannelBtn')?.classList.toggle('hidden', tab !== 'channels');
   if (tab === 'calls') loadCallLogs().catch(console.error);
   if (tab === 'groups' && !groups.length) loadGroups().catch(console.error);
   if (tab === 'channels') loadChannels().catch(console.error);
@@ -1517,6 +1641,16 @@ function enterChat() {
   syncE2eeKeys({ aggressive: true });
   if (e2eePollTimer) clearInterval(e2eePollTimer);
   e2eePollTimer = setInterval(pollE2eeHandoff, 5000);
+  // Fallback sync — keeps lists fresh even if the socket silently stalls.
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(() => {
+    if (!TOKEN) return;
+    loadChats().catch(() => {});
+    if (activeTab === 'groups') loadGroups().catch(() => {});
+    if (activeTab === 'channels') loadChannels().catch(() => {});
+    if (activeTab === 'calls') loadCallLogs().catch(() => {});
+    if (!socketReady) refreshActiveMessages();
+  }, 30000);
 }
 
 let loggingOut = false;
@@ -1529,6 +1663,10 @@ async function logout(opts = {}) {
   if (e2eePollTimer) {
     clearInterval(e2eePollTimer);
     e2eePollTimer = null;
+  }
+  if (syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = null;
   }
   // Unlink this computer so the phone Linked devices list updates.
   if (!opts.skipServer && token && deviceId) {
@@ -1596,16 +1734,90 @@ document.querySelectorAll('.modal').forEach((m) =>
   m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); })
 );
 
-$('#newChatBtn').addEventListener('click', () => { openModal('newChatModal'); $('#userSearchInput').focus(); });
+$('#newChatBtn').addEventListener('click', () => {
+  openModal('newChatModal');
+  $('#userSearchInput').value = '';
+  renderNewChatIdle($('#userResults'));
+  setTimeout(() => $('#userSearchInput').focus(), 50);
+});
 $('#userSearchInput').addEventListener('input', async (e) => {
-  renderUserResults($('#userResults'), await searchUsers(e.target.value), pickUserForChat);
+  const q = e.target.value;
+  const users = await searchUsers(q);
+  if (users === null) { renderNewChatIdle($('#userResults')); return; }
+  renderUserResults($('#userResults'), users, pickUserForChat);
 });
 
-$('#newGroupBtn').addEventListener('click', () => { groupPicked = []; renderChips(); openModal('newGroupModal'); });
-$('#groupMemberSearch').addEventListener('input', async (e) => {
-  renderUserResults($('#groupUserResults'), await searchUsers(e.target.value), pickGroupMember);
+$('#newGroupBtn').addEventListener('click', () => {
+  groupPicked = [];
+  renderChips();
+  $('#groupNameInput').value = '';
+  $('#groupMemberSearch').value = '';
+  $('#groupUserResults').innerHTML = '<div class="modal-empty">Search and tap a person to add them</div>';
+  updateCreateGroupState();
+  openModal('newGroupModal');
+  setTimeout(() => $('#groupNameInput').focus(), 50);
 });
+$('#groupMemberSearch').addEventListener('input', async (e) => {
+  const users = await searchUsers(e.target.value);
+  if (users === null) {
+    $('#groupUserResults').innerHTML = '<div class="modal-empty">Type a name or number to find people</div>';
+    return;
+  }
+  renderUserResults($('#groupUserResults'), users, pickGroupMember);
+  markPickedGroupRows();
+});
+
+function markPickedGroupRows() {
+  document.querySelectorAll('#groupUserResults .user-row').forEach((row) => {
+    const picked = groupPicked.some((u) => uid(u) === row.dataset.id);
+    row.classList.toggle('picked', picked);
+    row.querySelector('.user-row-name')?.insertAdjacentHTML(
+      'beforeend',
+      picked ? ' <span class="picked-tick">✓</span>' : ''
+    );
+  });
+}
 $('#createGroupBtn').addEventListener('click', createGroup);
+$('#groupNameInput').addEventListener('input', updateCreateGroupState);
+
+function updateCreateGroupState() {
+  const btn = $('#createGroupBtn');
+  if (btn) btn.disabled = !$('#groupNameInput').value.trim();
+}
+
+$('#newChannelBtn').addEventListener('click', () => {
+  $('#channelNameInput').value = '';
+  $('#channelDescInput').value = '';
+  $('#channelPublicCheck').checked = true;
+  openModal('newChannelModal');
+  setTimeout(() => $('#channelNameInput').focus(), 50);
+});
+$('#createChannelBtn').addEventListener('click', async () => {
+  const name = $('#channelNameInput').value.trim();
+  if (!name) { $('#channelNameInput').focus(); return; }
+  const btn = $('#createChannelBtn');
+  btn.disabled = true;
+  try {
+    const data = await api('/channels', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        description: $('#channelDescInput').value.trim(),
+        isPublic: $('#channelPublicCheck').checked,
+      }),
+    });
+    if (!data.success) throw new Error(data.message || 'Failed to create channel');
+    closeModal('newChannelModal');
+    await loadChannels();
+    switchTab('channels');
+    const cid = data.channelId || data.channel?.id || data.channel?._id;
+    if (cid) openConversation('channel', cid);
+  } catch (e) {
+    alert(e.message || 'Failed to create channel');
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 $('#voiceCallBtn').addEventListener('click', () => startCall('audio'));
 $('#videoCallBtn').addEventListener('click', () => startCall('video'));

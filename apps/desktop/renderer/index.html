@@ -79,8 +79,10 @@
         <button class="tab" data-tab="channels" type="button">Channels</button>
       </div>
       <div class="search-box">
-        <input id="chatSearch" type="search" placeholder="Search" enterkeyhint="search" />
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="chatSearch" type="search" placeholder="Search chats" enterkeyhint="search" />
       </div>
+      <button id="newChannelBtn" class="new-channel-btn hidden" type="button">＋ New Channel</button>
       <div id="chatList" class="chat-list"></div>
       <div id="callList" class="chat-list hidden"></div>
       <div id="groupList" class="chat-list hidden"></div>
@@ -141,10 +143,28 @@
         <button class="icon-btn modal-close" data-close="newGroupModal" type="button">✕</button>
       </div>
       <input id="groupNameInput" type="text" placeholder="Group name" />
-      <input id="groupMemberSearch" type="search" placeholder="Add members — search users" />
+      <div class="field-hint">Members can see each other's messages. You can add up to 256 members.</div>
+      <input id="groupMemberSearch" type="search" placeholder="🔍 Add members — search by name or number" />
       <div id="selectedMembers" class="chips"></div>
       <div id="groupUserResults" class="modal-list"></div>
-      <button id="createGroupBtn" class="primary-btn" type="button">Create Group</button>
+      <button id="createGroupBtn" class="primary-btn" type="button" disabled>Create Group</button>
+    </div>
+  </div>
+
+  <!-- New Channel modal -->
+  <div id="newChannelModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>New Channel</h3>
+        <button class="icon-btn modal-close" data-close="newChannelModal" type="button">✕</button>
+      </div>
+      <input id="channelNameInput" type="text" placeholder="Channel name" maxlength="60" />
+      <input id="channelDescInput" type="text" placeholder="Description (optional)" maxlength="200" />
+      <label class="check-row">
+        <input id="channelPublicCheck" type="checkbox" checked />
+        <span>Public channel — anyone can find and join</span>
+      </label>
+      <button id="createChannelBtn" class="primary-btn" type="button">Create Channel</button>
     </div>
   </div>
 

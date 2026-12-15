@@ -22,6 +22,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { matchContacts } from '../../services/userService';
 import { requestContactsAccess, loadDeviceContacts } from '../../utils/deviceContacts';
 import { toAbsoluteUrl } from '../../utils/media';
+import Avatar from '../../components/Avatar';
 
 const SearchUsersScreen = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -182,15 +183,7 @@ const SearchUsersScreen = ({ navigation }) => {
       const person = item.user;
       return (
         <TouchableOpacity style={styles.userItem} onPress={() => handleCreateChat(person._id)}>
-          <View style={styles.avatar}>
-            {person.profilePicture ? (
-              <Image source={{ uri: toAbsoluteUrl(person.profilePicture) }} style={styles.avatarImage} />
-            ) : (
-              <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarText}>{person.fullName?.charAt(0) || 'U'}</Text>
-              </View>
-            )}
-          </View>
+          <Avatar uri={person.profilePicture} name={person.fullName || person.username} size={44} style={styles.avatar} />
           <View style={styles.userInfo}>
             <Text style={styles.username}>{person.fullName || person.username}</Text>
             <Text style={styles.alphaId}>Vymera user</Text>

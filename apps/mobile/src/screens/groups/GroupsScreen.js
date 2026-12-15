@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getGroupsAsync } from '../../redux/slices/groupSlice';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
+import Avatar from '../../components/Avatar';
 
 const GroupsScreen = ({ navigation }) => {
   const { colors } = useTheme();
@@ -35,17 +36,7 @@ const GroupsScreen = ({ navigation }) => {
         style={[styles.groupItem, { backgroundColor: colors.bg, borderBottomColor: colors.border }]}
         onPress={() => navigation.navigate('Group', { groupId: item._id })}
       >
-        <View style={styles.avatar}>
-          {item.groupPicture ? (
-            <Image source={{ uri: item.groupPicture }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarText}>
-                {item.name?.charAt(0) || 'G'}
-              </Text>
-            </View>
-          )}
-        </View>
+        <Avatar uri={item.groupPicture} name={item.name} size={46} style={styles.avatar} />
         
         <View style={styles.groupInfo}>
           <Text style={[styles.groupName, { color: colors.text }]}>{item.name}</Text>

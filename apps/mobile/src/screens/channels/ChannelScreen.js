@@ -31,6 +31,7 @@ import { buildContactPayload } from '../../utils/contactCard';
 import { setActiveChat } from '../../utils/activeChat';
 import LinkifiedText from '../../components/LinkifiedText';
 import ContactMessageCard from '../../components/ContactMessageCard';
+import Avatar from '../../components/Avatar';
 import VideoBubble from '../../components/VideoBubble';
 import {
   getChannel,
@@ -545,13 +546,7 @@ const ChannelScreen = ({ route, navigation }) => {
         ListHeaderComponent={(
           <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
             <TouchableOpacity disabled={!canPost} onPress={canPost ? pickLogo : undefined}>
-              {channel.avatar ? (
-                <Image source={{ uri: toAbsoluteUrl(channel.avatar) }} style={styles.avatar} />
-              ) : (
-                <View style={[styles.avatar, styles.avatarFallback]}>
-                  <Text style={styles.avatarLetter}>{(channel.name || 'V').charAt(0)}</Text>
-                </View>
-              )}
+              <Avatar uri={channel.avatar} name={channel.name} size={84} style={styles.avatar} />
               {canPost && (
                 <View style={styles.logoBadge}>
                   <Icon name="camera" size={14} color="#fff" />

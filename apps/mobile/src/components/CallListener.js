@@ -127,6 +127,21 @@ const CallListener = () => {
           if (isStaleCallInvite(data.createdAt)) return;
         }
       }
+      // Caller re-dialled while we were still ringing the previous invite:
+      // supersede the stale ring instead of treating the new call as "busy".
+      // This is what made repeated unanswered calls tangle into each other.
+      const ringingIds = Object.keys(ringingCalls.current);
+      for (const rid of ringingIds) {
+        const prev = ringingCalls.current[rid];
+        if (prev && prev.callerId && String(prev.callerId) === String(data.callerId)) {
+          delete ringingCalls.current[rid];
+          markCallEnded(rid);
+          dismissIncomingCallAlert(rid);
+          try { loadInCallManager()?.stopRingtone(); } catch (e) {}
+          if (getActiveCall() === `ringing:${rid}`) setActiveCall(null);
+          if (shownCall.current === rid) shownCall.current = '';
+        }
+      }
       // Clear orphan ringing: markers left after hang-up caused false "User busy".
       let active = getActiveCall();
       if (active && String(active).startsWith('ringing:')) {
