@@ -55,3 +55,4 @@ coverage/
 
 # Local-only archive (secrets, deploy scripts, old binaries)
 _archive/
+.kotlin/
