@@ -1,6 +1,8 @@
 # Vymera Messenger
 
-Vymera is an open-source, end-to-end encrypted messaging platform — a WhatsApp-style messenger with 1:1 and group chat, channels, status updates, voice/video calls (LiveKit), and an admin dashboard. It ships as a React Native mobile app, a WhatsApp-Web-style web/desktop client, an admin panel, and a modular Node.js backend.
+Vymera is **India's first open-source, end-to-end encrypted messaging platform** — a WhatsApp-style messenger with 1:1 and group chat, channels, status updates, voice/video calls (LiveKit), built by **Alphabetin Consulting & IT Services Pvt. Ltd.**, an Indian company.
+
+It ships as a React Native mobile app, a WhatsApp-Web-style web/desktop client, and a modular Node.js backend. The admin panel is kept **private** (not included in this public repo) to reduce attack surface — everything else is open for inspection, audit, self-hosting and contribution.
 
 > **Note:** Vymera is in active development. APIs and schemas may change between releases.
 
@@ -25,7 +27,7 @@ vymera-messenger/
 │   ├── mobile/               # React Native (Expo) Android/iOS app
 │   ├── web client            # see apps/desktop/renderer (served at /web, also Electron)
 │   ├── desktop/              # Electron desktop app
-│   └── admin/                # Admin dashboard (Vite + React)
+│   └── admin/                # Admin dashboard — PRIVATE, not in this public repo
 ├── website/                  # Public marketing/legal site (static HTML)
 ├── deploy/                   # PM2 + nginx deployment templates
 └── docs/                     # Setup & operations docs
@@ -83,6 +85,17 @@ npm run dev
 
 All secrets come from environment variables — see `backend/.env.example`.
 Never commit `.env` files, keystores, or database files.
+
+## Community
+
+Developers and users are invited to join the project:
+
+- **GitHub Discussions** — questions, ideas and community chat: <https://github.com/Alphabetin-open-source/vymera-messenger/discussions>
+- **GitHub Issues** — bug reports and feature requests
+- **Contributing** — see [CONTRIBUTING.md](CONTRIBUTING.md)
+
+Please follow the [Community Guidelines](website/community-guidelines.html) and
+[Developer Terms](website/developer-terms.html) when participating.
 
 ## Contributing
 
