@@ -11,7 +11,6 @@ router.post('/resend-otp', otpLimiter, authController.resendOTP);
 router.post('/register', authenticate, authController.register);
 
 router.post('/login', loginLimiter, authController.login);
-router.post('/admin-login', loginLimiter, authController.adminLogin);
 router.post('/login/email', authController.emailLogin);
 router.post('/login/google', authController.googleLogin);
 router.post('/login/apple', authController.appleLogin);

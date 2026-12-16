@@ -2,7 +2,7 @@
 
 Vymera is **India's first open-source, end-to-end encrypted messaging platform** — a WhatsApp-style messenger with 1:1 and group chat, channels, status updates, voice/video calls (LiveKit), built by **Alphabetin Consulting & IT Services Pvt. Ltd.**, an Indian company.
 
-It ships as a React Native mobile app, a WhatsApp-Web-style web/desktop client, and a modular Node.js backend. The admin panel is kept **private** (not included in this public repo) to reduce attack surface — everything else is open for inspection, audit, self-hosting and contribution.
+It ships as a React Native mobile app, a WhatsApp-Web-style web/desktop client, and a modular Node.js backend. The admin panel **and its backend APIs** (`/api/admin/*`) are kept **private** in a separate repository/service — not included in this public repo — to reduce attack surface. Everything else is open for inspection, audit, self-hosting and contribution.
 
 > **Note:** Vymera is in active development. APIs and schemas may change between releases.
 
@@ -14,7 +14,7 @@ This is a monorepo:
 vymera-messenger/
 ├── backend/                  # Node.js + Express + Socket.IO API server
 │   ├── services/             # Domain services (see below)
-│   │   ├── core/             # Auth, OTP, users, profile, admin, support, metrics, search
+│   │   ├── core/             # Auth, OTP, users, profile, support, metrics, search
 │   │   ├── chat/             # 1:1 chats, messages, broadcast, backups
 │   │   ├── groups/           # Groups, channels, status updates
 │   │   ├── calls/            # Call signaling + LiveKit integration
@@ -43,10 +43,10 @@ service (separate PM2 process) behind a load balancer. Planned public endpoints:
 | `chat.vymera.app`    | chat     | Messages, chats, typing/receipts over sockets   |
 | `call.vymera.app`    | calls    | Call signaling, LiveKit room tokens             |
 | `notify.vymera.app`  | notify   | Push notifications, alert queue                 |
-| `user.vymera.app`    | core     | Login, signup, OTP, profile, admin              |
+| `user.vymera.app`    | core     | Login, signup, OTP, profile                     |
 | `media.vymera.app`   | media    | Encrypted photo/video/file uploads, KMS         |
 | `group.vymera.app`   | groups   | Group chat, channels, status                    |
-| `admin.vymera.app`   | core     | Admin dashboard APIs + SPA                      |
+| `admin.vymera.app`   | —        | Admin dashboard — PRIVATE (separate private repo/service, not in this repo) |
 
 Presence/typing is intentionally part of the socket hub (`backend/socket/`), not a
 separate service — splitting it would break socket affinity.
@@ -75,11 +75,9 @@ npx expo start
 
 ### Admin
 
-```bash
-cd apps/admin
-npm install
-npm run dev
-```
+The admin dashboard and its backend API (`/api/admin/*`) are **private** and
+intentionally not part of this repository. They live in a separate private
+service/repo and are routed by nginx — see the note above.
 
 ## Configuration
 

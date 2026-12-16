@@ -18,7 +18,6 @@ const chatRoutes = require('./services/chat/routes/chats');
 const groupRoutes = require('./services/groups/routes/groups');
 const callRoutes = require('./services/calls/routes/calls');
 const mediaRoutes = require('./services/media/routes/media');
-const adminRoutes = require('./services/core/routes/admin');
 const supportRoutes = require('./services/core/routes/support');
 const complianceRoutes = require('./services/core/routes/compliance');
 const e2eeRoutes = require('./services/media/routes/e2ee');
@@ -143,7 +142,6 @@ app.use('/api/chats', chatRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/calls', callRoutes);
 app.use('/api/media', mediaRoutes);
-app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/compliance', complianceRoutes);
 app.use('/api/e2ee', e2eeRoutes);
@@ -178,7 +176,6 @@ app.get('/', (req, res) => {
       groups: '/api/groups',
       calls: '/api/calls',
       media: '/api/media',
-      admin: '/api/admin',
       compliance: '/api/compliance',
       e2ee: '/api/e2ee',
       kms: '/api/kms',

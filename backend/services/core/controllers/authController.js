@@ -636,45 +636,6 @@ exports.disable2FA = async (req, res) => {
   }
 };
 
-exports.adminLogin = async (req, res) => {
-  try {
-    const { username, password } = req.body;
-
-    if (!username || !password) {
-      return res.status(400).json({ success: false, message: 'Username and password are required' });
-    }
-
-    const [adminUsers] = await pool.execute(
-      'SELECT * FROM users WHERE (isAdmin = 1 OR isAdmin = true) AND (username = ? OR email = ? OR lower(email) = lower(?))',
-      [username, username, username]
-    );
-    const adminUser = adminUsers[0];
-
-    if (!adminUser?.password) {
-      return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
-    }
-
-    const isValid = await bcrypt.compare(password, adminUser.password);
-    if (!isValid) {
-      return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
-    }
-
-    const token = generateToken(adminUser.id, {
-      epoch: Number(adminUser.tokenEpoch || 0) || undefined,
-    }, '12h');
-
-    res.json({
-      success: true,
-      message: 'Admin login successful',
-      token,
-      user: formatUser(adminUser),
-    });
-  } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(500).json({ success: false, message: 'Admin login failed' });
-  }
-};
-
 exports.emailLogin = async (req, res) => {
   res.json({ success: false, message: 'Email login not implemented yet' });
 };
