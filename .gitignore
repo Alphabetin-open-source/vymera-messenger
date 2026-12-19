@@ -33,6 +33,10 @@ web-build/
 *.apk
 *.aab
 *.ipa
+*.msix
+*.appx
+*.msixupload
+*.appxupload
 
 # Logs
 logs/

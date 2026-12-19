@@ -1,0 +1,23 @@
+Reserve these exact values only if you intentionally keep the
+development identity. For a real Store listing, reserve a new
+name and replace the development values before upload.
+
+Development identity currently baked into the MSIX
+-------------------------------------------------
+Package/Identity Name              Vymera.Desktop.Dev
+Package/Identity Publisher         CN=VymeraDesktopDevelopment
+Package/Properties/PublisherDisplayName
+                                   Vymera Development Identity
+
+Suggested Store listing values (you choose the reserved name)
+-------------------------------------------------------------
+App name                           Vymera
+Publisher display name             Alphabetin Consulting & IT Services Pvt Ltd
+Package/Identity Publisher         (assigned by Partner Center — CN=GUID)
+Package/Identity Name              (assigned by Partner Center)
+
+Paste Partner Center values into:
+  apps/desktop/package.json
+    build.appx.identityName
+    build.appx.publisher
+    build.appx.publisherDisplayName

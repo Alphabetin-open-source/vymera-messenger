@@ -228,6 +228,9 @@ const scrollBottom = () => {
 const showPair = () => {
   $('#chatView').classList.add('hidden');
   $('#pairView').classList.remove('hidden');
+  if (window.vymeraDesktop) {
+    document.querySelector('.server-row')?.classList.add('hidden');
+  }
   $('#serverInput').value = SERVER;
   startPairing();
 };
@@ -250,8 +253,10 @@ async function startPairing() {
     session = await res.json();
     if (!session.success) throw new Error(session.message || 'Failed');
   } catch (e) {
-    $('#qrStatus').textContent = 'Could not reach server';
-    $('#pairError').textContent = `Cannot connect to ${SERVER}. Is the backend running?`;
+    $('#qrStatus').textContent = window.vymeraDesktop ? 'Could not connect' : 'Could not reach server';
+    $('#pairError').textContent = window.vymeraDesktop
+      ? 'Check your internet connection and try again.'
+      : `Cannot connect to ${SERVER}. Is the backend running?`;
     $('#refreshQrBtn').classList.remove('hidden');
     return;
   }
@@ -407,7 +412,10 @@ async function connectSocket() {
         map[myId()] = (map[myId()] || 0) + 1;
         c.unreadCount = map;
       }
-      notifyIncoming(c ? (otherUser(c)?.fullName || 'New message') : 'New message', message);
+      notifyIncoming(c ? (otherUser(c)?.fullName || 'New message') : 'New message', message, {
+        type: 'chat',
+        id: chatId,
+      });
       renderChatList();
     }
   });
@@ -418,7 +426,10 @@ async function connectSocket() {
     if (active?.type === 'group' && (active.data.id || active.data._id) === groupId) {
       appendMessage(message);
     } else {
-      notifyIncoming(g?.name || 'Group', message);
+      notifyIncoming(g?.name || 'Group', message, {
+        type: 'group',
+        id: groupId,
+      });
       renderGroupList();
     }
   });
@@ -486,14 +497,40 @@ async function refreshActiveMessages() {
   } catch (e) {}
 }
 
+function desktopAppInBackground() {
+  try {
+    if (window.vymeraDesktop?.isBackground?.()) return true;
+  } catch (e) {}
+  return document.hidden || !document.hasFocus();
+}
+
+function raiseDesktopOrBrowserNotification({ kind, title, body, tag, conversation }) {
+  if (window.vymeraDesktop?.notify) {
+    window.vymeraDesktop.notify({ kind, title, body, tag, conversation });
+    return;
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const n = new Notification(title, { body, tag, data: conversation || {} });
+    n.onclick = () => {
+      window.focus();
+      if (conversation?.type && conversation?.id) openConversation(conversation.type, conversation.id);
+    };
+  }
+}
+
 // In-app toast + OS notification for messages arriving while the tab is hidden/unfocused.
-function notifyIncoming(title, message) {
+function notifyIncoming(title, message, conversation) {
   try {
     const opened = E2EE()?.openMessage?.(message, myId()) || message;
     const preview = (opened.content || '').slice(0, 80) || 'New message';
-    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      const n = new Notification(title, { body: preview, tag: 'vymera-msg' });
-      n.onclick = () => window.focus();
+    if (desktopAppInBackground()) {
+      raiseDesktopOrBrowserNotification({
+        kind: 'message',
+        title,
+        body: preview,
+        tag: 'vymera-msg',
+        conversation: conversation || null,
+      });
     } else {
       const el = document.createElement('div');
       el.className = 'msg-toast';
@@ -504,7 +541,11 @@ function notifyIncoming(title, message) {
         el.classList.remove('show');
         setTimeout(() => el.remove(), 300);
       }, 3500);
-      el.onclick = () => { el.remove(); window.focus(); };
+      el.onclick = () => {
+        el.remove();
+        window.focus();
+        if (conversation?.type && conversation?.id) openConversation(conversation.type, conversation.id);
+      };
     }
   } catch (e) {}
 }
@@ -1334,13 +1375,15 @@ function onIncomingCall(data) {
   } catch (e) {}
   // Bring tab attention like WhatsApp Web
   try {
-    if (document.hidden && Notification?.permission === 'granted') {
-      new Notification(call.peerName, {
+    if (desktopAppInBackground()) {
+      raiseDesktopOrBrowserNotification({
+        kind: 'call',
+        title: call.peerName,
         body: call.callType === 'video' ? 'Incoming video call' : 'Incoming voice call',
         tag: `call-${call.callId}`,
-        requireInteraction: true,
+        conversation: null,
       });
-    } else if (Notification && Notification.permission === 'default') {
+    } else if (!window.vymeraDesktop && Notification && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
   } catch (e) {}
@@ -1832,6 +1875,18 @@ $('#camBtn').addEventListener('click', function () {
   const off = this.classList.toggle('off');
   localStream?.getVideoTracks().forEach((t) => (t.enabled = !off));
 });
+
+window.vymeraOpenConversation = (type, id) => {
+  if (type && id) openConversation(type, id);
+};
+
+if (window.vymeraDesktop?.onActivate) {
+  window.vymeraDesktop.onActivate((payload) => {
+    window.focus();
+    const conv = payload?.conversation;
+    if (conv?.type && conv?.id) openConversation(conv.type, conv.id);
+  });
+}
 
 // Resume an existing session, otherwise show the pairing QR.
 if (TOKEN && ME) {

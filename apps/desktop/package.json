@@ -1,7 +1,7 @@
 {
   "name": "vymera-desktop",
-  "version": "1.0.0",
-  "description": "Vymera Desktop — WhatsApp-style desktop client with QR login",
+  "version": "1.1.0",
+  "description": "Vymera for Windows — desktop app for Vymera Web",
   "main": "main.js",
   "author": "Alphabetin Consulting & IT Services Pvt Ltd",
   "license": "UNLICENSED",
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node start.js",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "dist:msix": "node scripts/build-msix.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
@@ -21,16 +22,41 @@
   "build": {
     "appId": "app.vymera.desktop",
     "productName": "Vymera",
+    "copyright": "Copyright © Alphabetin Consulting & IT Services Pvt Ltd",
     "files": [
       "main.js",
       "preload.js",
-      "renderer/**/*"
+      "splash.html",
+      "offline.html",
+      "inject-desktop-bridge.js",
+      "assets/**/*"
     ],
-    "win": {
-      "target": "nsis"
-    },
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "icons"
+    },
+    "asar": false,
+    "win": {
+      "icon": "icons/icon.ico",
+      "target": [
+        {
+          "target": "appx",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Vymera-${version}-${arch}.${ext}"
+    },
+    "appx": {
+      "identityName": "Vymera.Desktop.Dev",
+      "applicationId": "Vymera",
+      "publisher": "CN=VymeraDesktopDevelopment",
+      "publisherDisplayName": "Vymera Development Identity",
+      "displayName": "Vymera",
+      "backgroundColor": "#008069",
+      "languages": ["en-US"],
+      "showNameOnTiles": true,
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0"
     }
   }
 }

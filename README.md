@@ -25,8 +25,8 @@ vymera-messenger/
 │   └── server.js             # Gateway — mounts every service router
 ├── apps/
 │   ├── mobile/               # React Native (Expo) Android/iOS app
-│   ├── web client            # see apps/desktop/renderer (served at /web, also Electron)
-│   ├── desktop/              # Electron desktop app
+│   ├── web client            # see apps/desktop/renderer (served at /web)
+│   ├── desktop/              # Windows desktop shell around Vymera Web
 │   └── admin/                # Admin dashboard — PRIVATE, not in this public repo
 ├── website/                  # Public marketing/legal site (static HTML)
 ├── deploy/                   # PM2 + nginx deployment templates

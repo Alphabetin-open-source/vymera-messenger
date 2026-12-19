@@ -80,6 +80,7 @@ html, body {
   font-size: 13px;
   color: #667781;
 }
+html.vymera-desktop .server-row { display: none !important; }
 .server-row input {
   flex: 1;
   padding: 8px 12px;
